@@ -5,8 +5,8 @@ const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
-  API_VERSION: z.string(),
-  MONGO_URL: z.string()
+  API_VERSION: z.string().default("v1"),
+  MONGO_URL: z.string().default("mongodb://localhost:27017/practice"),
 });
 
 const envConfig = envSchema.safeParse(process.env);

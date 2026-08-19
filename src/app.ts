@@ -1,15 +1,31 @@
-import express from "express"
-import type { Express } from "express";
+import express from "express";
+import type { Express, Request, Response } from "express";
+import swaggerUi from "swagger-ui-express";
 import env from "./config/env.js";
 import router from "./module/index.js";
+import swaggerSpec from "./config/swagger.js";
 
 export default function createApp(): Express {
-    const app = express();
+  const app = express();
 
-    app.use(express.json());
-    app.use(express.urlencoded({ extended: true }));
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
 
-    app.use(`/api/${env.API_VERSION}`, router);
+  app.get(["/docs.json", "/openapi.json", "/api-docs.json"], (_req: Request, res: Response) => {
+    res.setHeader("Content-Type", "application/json");
+    res.send(swaggerSpec);
+  });
 
-    return app;
+  app.use(
+    ["/docs", "/api-docs"],
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec, {
+      explorer: true,
+      customSiteTitle: "Practice API Docs",
+    })
+  );
+
+  app.use(`/api/${env.API_VERSION}`, router);
+
+  return app;
 }
